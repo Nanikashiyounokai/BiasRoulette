@@ -5,13 +5,15 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import * as StoreReview from 'expo-store-review';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, FadeInDown, cancelAnimation, useSharedValue, withTiming } from 'react-native-reanimated';
 import { captureRef } from 'react-native-view-shot';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useAds } from '../../ads/AdsProvider';
 import { Banner } from '../../ads/Banner';
+import { CoachHelpButton, CoachMarks } from '../../components/CoachMarks';
+import { ToggleIllustration } from '../../components/CoachIllustrations';
 import { Wheel, itemColor } from '../../components/Wheel';
 import { Button } from '../../components/ui';
 import { draw, effectiveOdds, stopRotation, type Item } from '../../domain/roulette';
@@ -26,7 +28,11 @@ import { useWheelPalette } from '../../useWheelPalette';
 /** ドラムロール（drum.wav）は 5.2 秒あるので、回転中に途切れない長さにしておく */
 const SPIN_MS = 4200;
 const QUICK_STOP_MS = 1400;
-const REVIEW_AFTER_SPINS = 8;
+/**
+ * 評価のお願い（ストアの評価ダイアログ）。初めて回して結果が出たときに出す（2026-11-28 に 8 回目から 1 回目へ）。
+ * 2 回目以降は前回から 120 日あけて、回したあとに出す。実際に出すかどうかは OS が決める（iOS は年 3 回まで）。
+ */
+const REVIEW_AFTER_SPINS = 1;
 const REVIEW_INTERVAL_MS = 120 * 24 * 60 * 60 * 1000;
 
 type Phase = 'idle' | 'spinning' | 'result';
@@ -49,6 +55,7 @@ export default function Play() {
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const pending = useRef<{ index: number; target: number } | null>(null);
   const shotRef = useRef<View>(null);
+  const titleRef = useRef<View>(null);
   // この画面にいるあいだはチケット 1 枚で回し放題
   const ticketUsed = useRef(false);
 
@@ -56,8 +63,10 @@ export default function Play() {
   const cymbal = useAudioPlayer(require('../../../assets/sounds/cymbal.mp3'));
 
   useEffect(() => {
-    // マナーモードでも鳴らさない（iOS）。会議室などで急に鳴るのを避ける
-    setAudioModeAsync({ playsInSilentMode: false }).catch(() => {});
+    // iOS だけ、消音スイッチがオンなら鳴らさない（会議室などで急に鳴るのを避ける）。
+    // Android で false にすると、マナーモード（バイブ）中は expo-audio が play() を黙って無視し、
+    // 効果音が一切出なくなる（2026-11-28 指摘）。Android はメディア音量に任せる
+    if (Platform.OS === 'ios') setAudioModeAsync({ playsInSilentMode: false }).catch(() => {});
   }, []);
 
   // プレイ画面を離れるときだけインタースティシャルの候補にする（抽選中・結果直後には出さない）。
@@ -204,7 +213,7 @@ export default function Play() {
             // 長押しで裏設定を ON / OFF（Play レビュー ★4 の要望）。
             // 見ている人に気づかれないよう、表示はタイトル横の小さな点だけ
             <Pressable onLongPress={toggleSecret} delayLongPress={600} testID="secret-toggle">
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View ref={titleRef} collapsable={false} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={styles.title} numberOfLines={1}>
                   {roulette.name}
                 </Text>
@@ -215,13 +224,16 @@ export default function Play() {
             </Pressable>
           ),
           headerRight: () => (
-            <Pressable
-              hitSlop={12}
-              onPress={() => router.push({ pathname: '/edit', params: { id: roulette.id } })}
-              accessibilityLabel={t('edit')}
-            >
-              <Ionicons name="create-outline" size={24} color={colors.primaryText} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <CoachHelpButton id="play" />
+              <Pressable
+                hitSlop={12}
+                onPress={() => router.push({ pathname: '/edit', params: { id: roulette.id } })}
+                accessibilityLabel={t('edit')}
+              >
+                <Ionicons name="create-outline" size={24} color={colors.primaryText} />
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -293,6 +305,19 @@ export default function Play() {
         )}
       </ScrollView>
       <Banner />
+      {/* タイトル長押しの説明。自動で出すのは初めてプレイ画面を開いたときの 1 回だけ（回している最中には出さない） */}
+      <CoachMarks
+        id="play"
+        enabled={phase === 'idle'}
+        steps={[
+          {
+            target: titleRef,
+            title: t('coachPlayToggleTitle'),
+            body: t('coachPlayToggleBody'),
+            illustration: <ToggleIllustration />,
+          },
+        ]}
+      />
     </View>
   );
 }

@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { isJapanese } from '../i18n';
+
 /**
  * RevenueCat の公開 SDK キー（アプリに埋め込む前提のキー。秘密鍵ではない）。
  * RevenueCat のプロジェクト「BiasRoulette」（2026-10-12 作成）→ API keys の SDK API keys。
@@ -26,6 +28,21 @@ export const MONTHLY_PRODUCT_ID = 'biasroulette_adfree_monthly';
 /** ストアから価格が取れないとき（オフライン・未設定）の表示 */
 export const FALLBACK_PRICE = '¥300';
 
-/** サブスクリプションの画面に必ず載せるリンク（App Store 審査ガイドライン 3.1.2） */
-export const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-export const PRIVACY_URL = 'https://doc-hosting.flycricket.io/bias-roulette-privacy-policy/2d86e6b8-42a8-4c66-8b2d-dd9bd28bfd14/privacy';
+/**
+ * サブスクリプションの画面に必ず載せるリンク（App Store 審査ガイドライン 3.1.2）。
+ *
+ * 利用規約はアプリ内の画面（src/app/terms.tsx）。以前は両 OS とも Apple の標準 EULA（英語）を開いていたが、
+ * Android で Apple のページが出るのはおかしいので、2026-11-28 に自前の規約へ替えた。
+ * iOS では規約の画面から Apple の標準 EULA にも飛べるようにしてある（App Store の購入には EULA も適用されるため）。
+ */
+export const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+
+/**
+ * プライバシーポリシー。日本語なら SKart のサイト（Jimdo・全アプリ共通。第 5 条の 2 が偏りルーレット）、
+ * それ以外は英語の flycricket。どちらにも AdMob と RevenueCat を書いてある（2026-11-14 / 11-23 更新）。
+ */
+const PRIVACY_URL_JA =
+  'https://skart-inc.jimdofree.com/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E3%83%97%E3%83%A9%E3%82%A4%E3%83%90%E3%82%B7%E3%83%BC%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC/';
+const PRIVACY_URL_EN =
+  'https://doc-hosting.flycricket.io/bias-roulette-privacy-policy/2d86e6b8-42a8-4c66-8b2d-dd9bd28bfd14/privacy';
+export const PRIVACY_URL = isJapanese ? PRIVACY_URL_JA : PRIVACY_URL_EN;

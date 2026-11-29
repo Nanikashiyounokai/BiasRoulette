@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,7 +7,7 @@ import { Dialog } from '../components/Dialog';
 import { Button, Card, SectionTitle } from '../components/ui';
 import { FREE_MAX_EVEN_ITEMS, PREMIUM_HIGH_PCT, PREMIUM_LOW_PCT } from '../domain/roulette';
 import { t } from '../i18n';
-import { PRIVACY_URL, TERMS_URL } from '../premium/config';
+import { PRIVACY_URL } from '../premium/config';
 import { usePremium } from '../premium/PremiumProvider';
 import { useTicketGate } from '../premium/useTicketGate';
 import { colors } from '../theme';
@@ -91,7 +92,7 @@ export default function Premium() {
           </>
         )}
         <View style={styles.links}>
-          <Pressable onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
+          <Pressable onPress={() => router.push('/terms')} hitSlop={8}>
             <Text style={styles.link}>{t('terms')}</Text>
           </Pressable>
           {!!PRIVACY_URL && (

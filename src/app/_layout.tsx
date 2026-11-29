@@ -61,6 +61,8 @@ function AppStack() {
       <Stack.Screen name="play/[id]" options={{ title: '' }} />
       <Stack.Screen name="settings" options={{ title: t('settings') }} />
       <Stack.Screen name="premium" options={{ title: t('ticketsAndAds'), presentation: 'modal' }} />
+      {/* プレミアム画面（modal）から開くので、iOS で modal の下に隠れないよう modal にそろえる */}
+      <Stack.Screen name="terms" options={{ title: t('terms'), presentation: 'modal' }} />
     </Stack>
   );
 }
