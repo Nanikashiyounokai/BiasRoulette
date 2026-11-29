@@ -69,13 +69,6 @@ export default function Play() {
     if (Platform.OS === 'ios') setAudioModeAsync({ playsInSilentMode: false }).catch(() => {});
   }, []);
 
-  // プレイ画面を離れるときだけインタースティシャルの候補にする（抽選中・結果直後には出さない）。
-  // ads は読み込み状況で作り直されるので、依存に入れると画面の途中でクリーンアップが走る
-  const adsRef = useRef(ads);
-  useEffect(() => {
-    adsRef.current = ads;
-  }, [ads]);
-  useEffect(() => () => void adsRef.current.maybeShowInterstitial(), []);
 
   if (!roulette) return null;
 
@@ -125,6 +118,20 @@ export default function Play() {
     rotation.value = withTiming(target, { duration, easing: Easing.out(Easing.cubic) }, (done) => {
       if (done) scheduleOnRN(finish);
     });
+  };
+
+  /**
+   * 「もう一度」で次を回すときだけ全面広告の候補にする（結果 → 次 の区切り）。
+   *
+   * 2026-11-29 まではプレイ画面のアンマウントに紐づけていた
+   * （`useEffect(() => () => maybeShowInterstitial(), [])`）。これだと
+   * **Android の戻るボタンで全面広告が出る**ので、AdMob の「サイトの動作: ナビゲーション」
+   * 違反になる（同じ実装でエンジョイ！炎上が 2026-11-28 に配信制限を受けた）。
+   * 画面を離れる操作には広告を一切ぶら下げない。
+   */
+  const onSpinPress = async () => {
+    if (phase === 'result') await ads.maybeShowInterstitial();
+    spin();
   };
 
   const spin = () => {
@@ -263,7 +270,7 @@ export default function Play() {
           ) : (
             <Button
               title={phase === 'result' ? t('again') : t('spin')}
-              onPress={spin}
+              onPress={onSpinPress}
               style={{ flex: 1 }}
               testID="spin"
             />
