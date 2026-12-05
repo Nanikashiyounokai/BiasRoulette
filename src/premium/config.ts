@@ -15,18 +15,23 @@ const API_KEYS = {
 export const revenueCatApiKey: string = Platform.OS === 'ios' ? API_KEYS.ios : API_KEYS.android;
 
 /**
- * 課金は「広告削除」の月額 ¥300 だけ（2026-10-13 報告会で決定）。
+ * 課金は「広告削除」だけ。月額 ¥300（2026-10-13 報告会で決定）と、買い切り ¥500（2026-12-06 追加）。
+ * どちらを買っても同じ Entitlement `ad_free` が付き、効果は同じ（バナーと画面切り替え時の広告が消える）。
  * 極端な確率は課金せず、リワード広告のチケットでのみ解放する。
  *
  * RevenueCat 側の名前。ダッシュボードの設定と揃えること。
- * - Entitlement: `ad_free`
- * - Product（両ストア共通の ID）: `biasroulette_adfree_monthly`（自動更新サブスクリプション・1 か月）
- * - Offering: `default` に Monthly パッケージとして入れる
+ * - Entitlement: `ad_free`（月額・買い切りの両方を紐づける）
+ * - 月額（両ストア共通の ID）: `biasroulette_adfree_monthly`（自動更新サブスクリプション・1 か月）
+ * - 買い切り（両ストア共通の ID）: `biasroulette_premium_lifetime`（非消耗型）。
+ *   ASC には 10/12 の買い切り ¥980 案の下書きとして同じ ID が残っていたので、それを使う（説明文は要書き直し）
+ * - Offering: `default` に Monthly と Lifetime のパッケージとして入れる
  */
 export const ENTITLEMENT_ID = 'ad_free';
 export const MONTHLY_PRODUCT_ID = 'biasroulette_adfree_monthly';
+export const LIFETIME_PRODUCT_ID = 'biasroulette_premium_lifetime';
 /** ストアから価格が取れないとき（オフライン・未設定）の表示 */
 export const FALLBACK_PRICE = '¥300';
+export const FALLBACK_LIFETIME_PRICE = '¥500';
 
 /**
  * サブスクリプションの画面に必ず載せるリンク（App Store 審査ガイドライン 3.1.2）。

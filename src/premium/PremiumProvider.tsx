@@ -3,21 +3,35 @@ import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-nativ
 
 import { needsPremium, type Roulette } from '../domain/roulette';
 import { useStore } from '../store';
-import { ENTITLEMENT_ID, FALLBACK_PRICE, MONTHLY_PRODUCT_ID, revenueCatApiKey } from './config';
+import {
+  ENTITLEMENT_ID,
+  FALLBACK_LIFETIME_PRICE,
+  FALLBACK_PRICE,
+  LIFETIME_PRODUCT_ID,
+  MONTHLY_PRODUCT_ID,
+  revenueCatApiKey,
+} from './config';
 
 type PurchaseResult = 'purchased' | 'cancelled' | 'failed' | 'unavailable';
+export type Plan = 'monthly' | 'lifetime';
 
 type Premium = {
-  /** 広告削除（月額）を契約中 */
+  /** 広告削除が効いている（月額の契約中か、買い切りを購入済み） */
   adFree: boolean;
+  /** 買い切りを購入済み */
+  lifetimeOwned: boolean;
+  /** 月額を契約中（買い切りと両方のこともある） */
+  subscribed: boolean;
   tickets: number;
-  /** ストア表示用の価格（例: ¥300） */
-  price: string;
-  /** 課金が使える状態か（API キー設定済み・商品が取れた） */
+  /** ストア表示用の価格（例: ¥300 / ¥500） */
+  price: Record<Plan, string>;
+  /** そのプランを買える状態か（API キー設定済み・商品が取れた） */
+  ready: Record<Plan, boolean>;
+  /** どちらかのプランを買える（復元ボタン用） */
   storeReady: boolean;
   /** 契約の管理（解約）ページ。ストアから取れたときだけ */
   managementUrl: string | null;
-  purchase: () => Promise<PurchaseResult>;
+  purchase: (plan: Plan) => Promise<PurchaseResult>;
   restore: () => Promise<boolean>;
   addTicket: () => boolean;
   /** チケットを 1 枚使う。持っていなければ false */
@@ -33,18 +47,19 @@ function hasEntitlement(info: CustomerInfo | null): boolean {
 }
 
 /**
- * 広告削除のサブスクリプション（RevenueCat）とチケット（リワード広告）をまとめて扱う。
+ * 広告削除（RevenueCat の月額・買い切り）とチケット（リワード広告）をまとめて扱う。
  *
  * 2026-10-13 報告会の決定:
  * - 極端な確率（0%・100%・5% 未満・95% 超・21 項目以上）は課金せず、チケットだけで解放する。
  *   リワード広告 1 本で 1 枚、何枚でも貯められる。プレイ画面で最初に回したときに 1 枚使い、閉じるまで回し放題
  * - 課金は広告削除の月額 ¥300。バナーとインタースティシャルが消える（リワードは本人が選んだときだけなので残る）
+ * - 2026-12-06 に買い切り ¥500 を追加。効果は月額と同じ（同じ Entitlement）
  * - 旧版の利用者も特別扱いしない
  */
 export function PremiumProvider({ children }: { children: ReactNode }) {
   const { settings, changeTickets } = useStore();
   const [info, setInfo] = useState<CustomerInfo | null>(null);
-  const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
+  const [pkgs, setPkgs] = useState<Record<Plan, PurchasesPackage | null>>({ monthly: null, lifetime: null });
   const [configured, setConfigured] = useState(false);
 
   useEffect(() => {
@@ -57,8 +72,13 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
         Purchases.addCustomerInfoUpdateListener(onUpdate);
         setInfo(await Purchases.getCustomerInfo());
         const offerings = await Purchases.getOfferings();
-        const pkgs = offerings.current?.availablePackages ?? [];
-        setPkg(pkgs.find((p) => p.product.identifier.startsWith(MONTHLY_PRODUCT_ID)) ?? offerings.current?.monthly ?? null);
+        const current = offerings.current;
+        const all = current?.availablePackages ?? [];
+        // Android の月額は「商品 ID:基本プラン ID」になるので前方一致で探す
+        setPkgs({
+          monthly: all.find((p) => p.product.identifier.startsWith(MONTHLY_PRODUCT_ID)) ?? current?.monthly ?? null,
+          lifetime: all.find((p) => p.product.identifier.startsWith(LIFETIME_PRODUCT_ID)) ?? current?.lifetime ?? null,
+        });
       } catch (e) {
         // オフラインでも、前回の購入情報は SDK のキャッシュから getCustomerInfo で返る
         console.warn('purchases init failed', e);
@@ -70,19 +90,25 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const adFree = hasEntitlement(info);
+  const lifetimeOwned = !!info?.allPurchasedProductIdentifiers.some((id) => id.startsWith(LIFETIME_PRODUCT_ID));
+  const subscribed = !!info?.activeSubscriptions.some((id) => id.startsWith(MONTHLY_PRODUCT_ID));
 
-  const purchase = useCallback(async (): Promise<PurchaseResult> => {
-    if (!configured || !pkg) return 'unavailable';
-    try {
-      const { customerInfo } = await Purchases.purchasePackage(pkg);
-      setInfo(customerInfo);
-      return hasEntitlement(customerInfo) ? 'purchased' : 'failed';
-    } catch (e: unknown) {
-      if ((e as { userCancelled?: boolean }).userCancelled) return 'cancelled';
-      console.warn('purchase failed', e);
-      return 'failed';
-    }
-  }, [configured, pkg]);
+  const purchase = useCallback(
+    async (plan: Plan): Promise<PurchaseResult> => {
+      const pkg = pkgs[plan];
+      if (!configured || !pkg) return 'unavailable';
+      try {
+        const { customerInfo } = await Purchases.purchasePackage(pkg);
+        setInfo(customerInfo);
+        return hasEntitlement(customerInfo) ? 'purchased' : 'failed';
+      } catch (e: unknown) {
+        if ((e as { userCancelled?: boolean }).userCancelled) return 'cancelled';
+        console.warn('purchase failed', e);
+        return 'failed';
+      }
+    },
+    [configured, pkgs],
+  );
 
   const restore = useCallback(async () => {
     if (!configured) return false;
@@ -103,9 +129,15 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Premium>(
     () => ({
       adFree,
+      lifetimeOwned,
+      subscribed,
       tickets: settings.tickets,
-      price: pkg?.product.priceString ?? FALLBACK_PRICE,
-      storeReady: configured && !!pkg,
+      price: {
+        monthly: pkgs.monthly?.product.priceString ?? FALLBACK_PRICE,
+        lifetime: pkgs.lifetime?.product.priceString ?? FALLBACK_LIFETIME_PRICE,
+      },
+      ready: { monthly: configured && !!pkgs.monthly, lifetime: configured && !!pkgs.lifetime },
+      storeReady: configured && (!!pkgs.monthly || !!pkgs.lifetime),
       managementUrl: info?.managementURL ?? null,
       purchase,
       restore,
@@ -113,7 +145,20 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       spendTicket,
       requiresTicket,
     }),
-    [adFree, settings.tickets, pkg, configured, info, purchase, restore, addTicket, spendTicket, requiresTicket],
+    [
+      adFree,
+      lifetimeOwned,
+      subscribed,
+      settings.tickets,
+      pkgs,
+      configured,
+      info,
+      purchase,
+      restore,
+      addTicket,
+      spendTicket,
+      requiresTicket,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

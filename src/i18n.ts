@@ -131,21 +131,24 @@ const ja = {
   premium: '広告を消す',
   ticketsAndAds: 'チケット・広告',
   ticketBadge: 'チケットが必要',
-  premiumTitle: '広告を消す（月額）',
+  premiumTitle: '広告を消す',
   premiumLead: 'バナーと画面切り替え時の広告が出なくなります。',
   premiumBenefit1: 'ホーム・編集・プレイ画面のバナー広告が消える',
   premiumBenefit2: 'プレイ画面を閉じるときの全画面広告が消える',
   premiumNote: 'チケットや盤面テーマのための動画は、見たいときだけ再生されます。',
   subscribe: '月額 {price} で広告を消す',
   subscribeTerms: '1 か月ごとに自動更新されます。更新日の 24 時間前までに解約しない限り、同じ料金で更新されます。解約はストアのサブスクリプション設定から行えます。',
+  buyLifetime: '買い切り {price} で広告を消す',
+  lifetimeTerms: '一度買えば、ずっと広告が出なくなります。自動更新はありません。',
+  switchToLifetimeNote: '買い切りに切り替える場合は、購入後にストアのサブスクリプション設定から月額プランを解約してください（自動では解約されません）。',
   terms: '利用規約',
-  termsUpdated: '制定日：2026 年 11 月 28 日',
+  termsUpdated: '制定日：2026 年 12 月 6 日',
   termsAppleEula: 'App Store で購入した場合は、Apple の標準使用許諾契約（英語）も適用されます。',
   termsBody:
     '第 1 条（適用）\nこの規約は、SKart（以下「当方」）が提供するアプリ「偏りルーレット」（以下「本アプリ」）の利用条件を定めます。本アプリを利用した時点で、この規約に同意したものとみなします。\n\n' +
     '第 2 条（本アプリの内容）\n本アプリは、盤面の見た目とは別に当選確率を設定できるルーレットです。娯楽を目的としたもので、抽選の公平性を保証するものではありません。\n\n' +
     '第 3 条（禁止事項）\n次の目的で本アプリを使わないでください。\n・金銭や景品が絡む抽選、賭博、またはそれに類する行為\n・他人をだまして財産上の利益を得るなど、法令や公序良俗に反する行為\n・本アプリの改変、解析、再配布\n\n' +
-    '第 4 条（広告削除の月額プラン）\n1. 月額プランに登録すると、バナー広告と画面切り替え時の広告が表示されなくなります。リワード広告（動画を見てチケットをもらうもの）は、利用者が自分で選んだときだけ表示されます。\n2. 料金と期間は購入画面に表示されたとおりです。期間が終わる 24 時間前までに解約しない限り、同じ料金で自動更新されます。\n3. 解約は App Store または Google Play のサブスクリプション設定から行えます。期間の途中で解約しても、その期間の終わりまでは使えます。\n4. 支払い・返金は各ストアの規定に従います。当方は利用者の支払い情報を受け取りません。\n\n' +
+    '第 4 条（広告削除）\n1. 広告削除には、月額プランと買い切りがあります。どちらも、購入するとバナー広告と画面切り替え時の広告が表示されなくなります。リワード広告（動画を見てチケットをもらうもの）は、利用者が自分で選んだときだけ表示されます。\n2. 料金は購入画面に表示されたとおりです。\n3. 月額プランは、期間が終わる 24 時間前までに解約しない限り、同じ料金で自動更新されます。解約は App Store または Google Play のサブスクリプション設定から行えます。期間の途中で解約しても、その期間の終わりまでは使えます。\n4. 買い切りは一度の支払いで、期限なく使えます。自動更新はありません。月額プランの契約中に買い切りを購入しても月額プランは自動では解約されないため、利用者が自分で解約してください。\n5. 購入は「購入を復元」で、同じストアのアカウントを使う別の端末に引き継げます。\n6. 支払い・返金は各ストアの規定に従います。当方は利用者の支払い情報を受け取りません。\n\n' +
     '第 5 条（チケット）\nチケットは本アプリの中だけで使えるもので、お金や他のサービスと交換できません。アプリを削除したり端末を変えたりすると、チケットは消えることがあります。\n\n' +
     '第 6 条（免責）\n当方は、本アプリの利用や抽選の結果によって生じた損害について、当方に故意または重大な過失がある場合を除き、責任を負いません。本アプリの内容は予告なく変更・終了することがあります。\n\n' +
     '第 7 条（個人情報）\n個人情報と広告・購入に関する情報の扱いは、プライバシーポリシーに定めます。\n\n' +
@@ -159,6 +162,7 @@ const ja = {
   restoreNone: '復元できる購入が見つかりませんでした',
   purchaseFailed: '購入できませんでした。時間をおいて試してください。',
   purchased: '広告削除を契約中です。ありがとうございます！',
+  purchasedLifetime: '広告削除（買い切り）を購入済みです。ありがとうございます！',
   tickets: 'チケット',
   ticketCount: '{n} 枚',
   ticketHowTo: '実際の確率が {low}% 未満・{high}% 超の項目があるルーレット（0%・100%、{n} 項目以上を含む）を回すのに使います。動画を 1 本見ると 1 枚。プレイ画面で最初に回したときに 1 枚使い、画面を閉じるまで何回でも回せます。何枚でも貯めておけます。',
@@ -300,21 +304,24 @@ const en: Dict = {
   premium: 'Remove ads',
   ticketsAndAds: 'Tickets & ads',
   ticketBadge: 'Needs a ticket',
-  premiumTitle: 'Remove ads (monthly)',
+  premiumTitle: 'Remove ads',
   premiumLead: 'No banners and no full-screen ads between screens.',
   premiumBenefit1: 'No banner ads on any screen',
   premiumBenefit2: 'No full-screen ad when you leave the spin screen',
   premiumNote: 'Videos for tickets and wheel themes still play only when you choose.',
   subscribe: 'Remove ads for {price}/month',
   subscribeTerms: 'Renews automatically every month at the same price unless cancelled at least 24 hours before the renewal date. Cancel any time in your store subscription settings.',
+  buyLifetime: 'Remove ads forever for {price}',
+  lifetimeTerms: 'Pay once and ads are gone for good. No renewals.',
+  switchToLifetimeNote: 'If you switch to the one-time purchase, cancel your monthly plan in your store subscription settings afterwards. It is not cancelled automatically.',
   terms: 'Terms of Use',
-  termsUpdated: 'Effective: November 28, 2026',
+  termsUpdated: 'Effective: December 6, 2026',
   termsAppleEula: 'If you purchase through the App Store, Apple’s Standard License Agreement also applies.',
   termsBody:
     '1. Scope\nThese terms govern your use of “Bias Roulette” (the “App”) provided by SKart (“we”). By using the App, you agree to these terms.\n\n' +
     '2. The App\nThe App is a roulette that lets you set the odds separately from how the wheel looks. It is for entertainment only and does not guarantee a fair draw.\n\n' +
     '3. Prohibited use\nDo not use the App for:\n• Draws involving money or prizes, gambling, or anything similar\n• Deceiving others for financial gain or any other unlawful act\n• Modifying, reverse-engineering, or redistributing the App\n\n' +
-    '4. Remove Ads subscription\n1) While subscribed, banner ads and ads between screens are not shown. Rewarded ads (watching a video for a ticket) appear only when you choose them.\n2) The price and period are as shown on the purchase screen. The subscription renews automatically at the same price unless cancelled at least 24 hours before the end of the period.\n3) You can cancel in the subscription settings of the App Store or Google Play. After cancelling, you can keep using it until the end of the current period.\n4) Payments and refunds follow the rules of each store. We do not receive your payment details.\n\n' +
+    '4. Remove Ads\n1) Remove Ads is available as a monthly plan or a one-time purchase. With either, banner ads and ads between screens are not shown. Rewarded ads (watching a video for a ticket) appear only when you choose them.\n2) Prices are as shown on the purchase screen.\n3) The monthly plan renews automatically at the same price unless cancelled at least 24 hours before the end of the period. You can cancel in the subscription settings of the App Store or Google Play. After cancelling, you can keep using it until the end of the current period.\n4) The one-time purchase is paid once and does not expire or renew. Buying it does not cancel an active monthly plan; please cancel that yourself.\n5) Use “Restore purchase” to move your purchase to another device that uses the same store account.\n6) Payments and refunds follow the rules of each store. We do not receive your payment details.\n\n' +
     '5. Tickets\nTickets can only be used in the App and cannot be exchanged for money or other services. They may be lost if you delete the App or change devices.\n\n' +
     '6. Disclaimer\nExcept in cases of our intent or gross negligence, we are not liable for any damage arising from the use of the App or the results of a draw. We may change or discontinue the App without notice.\n\n' +
     '7. Privacy\nHow we handle personal, advertising, and purchase information is described in the Privacy Policy.\n\n' +
@@ -328,6 +335,7 @@ const en: Dict = {
   restoreNone: 'No purchase found to restore',
   purchaseFailed: 'The purchase did not go through. Please try again later.',
   purchased: 'Ads are removed. Thank you!',
+  purchasedLifetime: 'Ads are removed for good. Thank you!',
   tickets: 'Tickets',
   ticketCount: '{n}',
   ticketHowTo: 'Needed to spin a roulette with real odds below {low}% or above {high}% (including 0%, 100% and {n}+ items). Watch one video for one ticket. A ticket is used on your first spin and lasts until you leave that screen. Collect as many as you like.',
