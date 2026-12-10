@@ -1,0 +1,54 @@
+diff --git a/src/ads/config.ts b/src/ads/config.ts
+index 87a6282..83e8159 100644
+--- a/src/ads/config.ts
++++ b/src/ads/config.ts
+@@ -36,9 +36,14 @@ const test: Units = {
+ // 実機テスト用のリリースビルドは EXPO_PUBLIC_TEST_ADS=1 でテスト広告にする（自分の広告を押すと AdMob の規約違反になる）
+ const useTestAds = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
+ 
+-export const adUnits: Units = useTestAds
+-  ? test
+-  : production[Platform.OS === 'ios' ? 'ios' : 'android'];
++// ストア掲載スクショ撮影用: 広告をすべて出さない（Apple の審査はスクショに広告が写っていると弾く）
++const noAds = process.env.EXPO_PUBLIC_NO_ADS === '1';
++
++export const adUnits: Units = noAds
++  ? { banner: null, interstitial: null, rewarded: null }
++  : useTestAds
++    ? test
++    : production[Platform.OS === 'ios' ? 'ios' : 'android'];
+ 
+ /**
+  * インタースティシャルの頻度制限。
+diff --git a/src/store.tsx b/src/store.tsx
+index c13a01e..326a4db 100644
+--- a/src/store.tsx
++++ b/src/store.tsx
+@@ -104,6 +104,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+         }
+       }
+ 
++      // ストア掲載スクショ撮影用：空なら iOS と同じ中身を入れる（撮影用ビルドだけ）
++      if (process.env.EXPO_PUBLIC_SEED === '1' && list.length === 0) {
++        const t = Date.now();
++        const mk = (id: string, name: string, items: [string, number, number][], extra: Partial<Roulette>): Roulette => ({
++          id, name, biasEnabled: true, removeWinners: false, createdAt: t, updatedAt: t,
++          items: items.map(([n, w, b], i) => ({ id: `${id}-${i}`, name: n, weight: w, bias: b })),
++          ...extra,
++        });
++        list = [
++          mk('seed-order', '順番決め', [['ゆうき', 25, 25], ['さき', 25, 25], ['たくま', 25, 25], ['みなみ', 25, 25]], { removeWinners: true, lastPlayedAt: t - 1000 }),
++          mk('seed-lunch', '今日のランチ', [['カレー', 25, 50], ['ラーメン', 25, 17], ['定食', 25, 17], ['パスタ', 25, 16]], { lastPlayedAt: t - 2000 }),
++          mk('seed-batsu', '罰ゲーム', [['一発ギャグ', 17, 60], ['モノマネ', 17, 10], ['変顔で写真', 17, 10], ['恥ずかしい話', 17, 8], ['全員にジュース', 16, 6], ['セーフ', 16, 6]], { lastPlayedAt: t - 3000 }),
++        ];
++        s.coachSeen = { home: true, edit: true, play: true };
++        s.reviewRequestedAt = t;
++        await AsyncStorage.multiSet([
++          [KEY_ROULETTES, JSON.stringify(list)],
++          [KEY_SETTINGS, JSON.stringify(s)],
++        ]);
++      }
++
+       setRoulettes(list);
+       setSettings(s);
+       setReady(true);
