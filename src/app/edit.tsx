@@ -107,6 +107,7 @@ export default function Edit() {
   const gate = useTicketGate();
   const modeRef = useRef<View>(null);
   const lockRef = useRef<View>(null);
+  const scrollRef = useRef<ScrollView>(null);
   const palette = useWheelPalette();
   const mode = settings.ratioDisplay;
   const insets = useSafeAreaInsets();
@@ -272,7 +273,7 @@ export default function Edit() {
           ),
         }}
       />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 + insets.bottom }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 16, paddingBottom: 48 + insets.bottom }} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
           <Wheel items={previewItems} palette={palette} size={180} showPointer={false} />
           <Text style={styles.previewNote}>{t('wheelPreviewNote')}</Text>
@@ -467,6 +468,7 @@ export default function Edit() {
       </ScrollView>
       <CoachMarks
         id="edit"
+        scrollRef={scrollRef}
         steps={[
           { target: modeRef, title: t('coachModeTitle'), body: t('coachModeBody'), illustration: <ModeIllustration /> },
           { target: lockRef, title: t('coachLockTitle'), body: t('coachLockBody'), illustration: <OddsIllustration /> },
