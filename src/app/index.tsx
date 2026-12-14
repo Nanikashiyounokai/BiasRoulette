@@ -28,6 +28,7 @@ export default function Home() {
   const newRef = useRef<View>(null);
   const tplRef = useRef<View>(null);
   const ticketRef = useRef<View>(null);
+  const listRef = useRef<FlatList<Roulette>>(null);
   const [toastDismissed, setToastDismissed] = useState(false);
   const toast = migratedCount > 0 && !toastDismissed ? t('migrated', { n: migratedCount }) : null;
 
@@ -152,6 +153,7 @@ export default function Home() {
         }}
       />
       <FlatList
+        ref={listRef}
         data={sorted}
         keyExtractor={(r) => r.id}
         ListHeaderComponent={header}
@@ -193,6 +195,7 @@ export default function Home() {
       <Banner />
       <CoachMarks
         id="home"
+        scrollRef={listRef}
         steps={[
           { target: newRef, title: t('coachNewTitle'), body: t('coachNewBody') },
           { target: tplRef, title: t('coachTplTitle'), body: t('coachTplBody') },

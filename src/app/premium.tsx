@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,13 +7,13 @@ import { Dialog } from '../components/Dialog';
 import { Button, Card, SectionTitle } from '../components/ui';
 import { FREE_MAX_EVEN_ITEMS, PREMIUM_HIGH_PCT, PREMIUM_LOW_PCT } from '../domain/roulette';
 import { t } from '../i18n';
-import { PRIVACY_URL, TERMS_URL } from '../premium/config';
-import { usePremium } from '../premium/PremiumProvider';
+import { PRIVACY_URL } from '../premium/config';
+import { usePremium, type Plan } from '../premium/PremiumProvider';
 import { useTicketGate } from '../premium/useTicketGate';
 import { colors } from '../theme';
 
 /**
- * チケットと広告削除（月額）の画面。
+ * チケットと広告削除（月額 ¥300・買い切り ¥500）の画面。
  * サブスクリプションの画面には、料金・期間・自動更新の説明・利用規約・プライバシーポリシーを載せる（App Store 3.1.2）。
  */
 export default function Premium() {
@@ -21,8 +22,8 @@ export default function Premium() {
   const insets = useSafeAreaInsets();
   const vars = { low: PREMIUM_LOW_PCT, high: PREMIUM_HIGH_PCT, n: FREE_MAX_EVEN_ITEMS + 1 };
 
-  const buy = async () => {
-    const result = await premium.purchase();
+  const buy = async (plan: Plan) => {
+    const result = await premium.purchase(plan);
     if (result === 'purchased') Dialog.alert(t('purchased'));
     else if (result === 'failed' || result === 'unavailable') Dialog.alert(t('purchaseFailed'));
   };
@@ -63,35 +64,45 @@ export default function Premium() {
           </View>
         ))}
         <Text style={styles.note}>{t('premiumNote')}</Text>
-        {premium.adFree ? (
-          <>
-            <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchased')}</Text>
-            {premium.managementUrl && (
-              <Button
-                title={t('manageSubscription')}
-                variant="ghost"
-                onPress={() => Linking.openURL(premium.managementUrl!)}
-              />
-            )}
-          </>
+        {premium.lifetimeOwned ? (
+          <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchasedLifetime')}</Text>
         ) : (
           <>
+            {premium.subscribed ? (
+              <>
+                <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchased')}</Text>
+                {premium.managementUrl && (
+                  <Button
+                    title={t('manageSubscription')}
+                    variant="ghost"
+                    onPress={() => Linking.openURL(premium.managementUrl!)}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <Button
+                  title={withSoon(t('subscribe', { price: premium.price.monthly }), premium.ready.monthly)}
+                  onPress={() => buy('monthly')}
+                  disabled={!premium.ready.monthly}
+                  testID="subscribe"
+                />
+                <Text style={styles.note}>{t('subscribeTerms')}</Text>
+              </>
+            )}
             <Button
-              title={
-                premium.storeReady
-                  ? t('subscribe', { price: premium.price })
-                  : `${t('subscribe', { price: premium.price })}（${t('comingSoon')}）`
-              }
-              onPress={buy}
-              disabled={!premium.storeReady}
-              testID="subscribe"
+              title={withSoon(t('buyLifetime', { price: premium.price.lifetime }), premium.ready.lifetime)}
+              variant={premium.subscribed ? 'primary' : 'secondary'}
+              onPress={() => buy('lifetime')}
+              disabled={!premium.ready.lifetime}
+              testID="buy-lifetime"
             />
-            <Text style={styles.note}>{t('subscribeTerms')}</Text>
+            <Text style={styles.note}>{premium.subscribed ? t('switchToLifetimeNote') : t('lifetimeTerms')}</Text>
             <Button title={t('restore')} variant="ghost" onPress={restore} disabled={!premium.storeReady} />
           </>
         )}
         <View style={styles.links}>
-          <Pressable onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
+          <Pressable onPress={() => router.push('/terms')} hitSlop={8}>
             <Text style={styles.link}>{t('terms')}</Text>
           </Pressable>
           {!!PRIVACY_URL && (
@@ -103,6 +114,10 @@ export default function Premium() {
       </Card>
     </ScrollView>
   );
+}
+
+function withSoon(title: string, ready: boolean): string {
+  return ready ? title : `${title}（${t('comingSoon')}）`;
 }
 
 const styles = StyleSheet.create({

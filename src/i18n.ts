@@ -88,10 +88,9 @@ const ja = {
   rewardFailed: '動画を読み込めませんでした。時間をおいて試してください。',
   privacy: '広告のプライバシー設定',
   rateApp: 'アプリを評価する',
-  otherApps: 'SKart のほかのアプリ',
   howTo: '使い方',
   howToBody:
-    '1. 項目と「見た目」の％を入れると盤面ができます（比率での入力にも切り替えられます）。\n2. 鍵マークで裏設定を開くと「本当の当たりやすさ」を別に決められます。\n3. 回すと、盤面の見た目とは関係なく「本当」の確率で当たりが決まり、針はその項目の中に止まります。\n\nプレイ画面のタイトルを長押しすると、裏設定の ON / OFF をこっそり切り替えられます。',
+    '1. 項目と「見た目」の％を入れると盤面ができます（比率での入力にも切り替えられます）。\n2. 鍵マークで裏設定を開くと「本当の当たりやすさ」を別に決められます。\n3. 回すと、盤面の見た目とは関係なく「本当」の確率で当たりが決まり、針はその項目の中に止まります。\n\n【こっそり ON / OFF】プレイ画面の上にあるルーレットの名前を 0.6 秒ほど長押しするたびに、裏設定が ON ⇄ OFF に切り替わります。名前の横の点が紺色なら ON（本当の確率で抽選）、灰色なら OFF（見た目どおりに抽選）。切り替えはそのルーレットに保存されます。',
   disclaimer: '節度を守って楽しんでください。お金や景品が絡む抽選には使わないでください。',
   migrated: '以前のバージョンのルーレットを {n} 件引き継ぎました',
   version: 'バージョン',
@@ -111,7 +110,9 @@ const ja = {
   coachLockTitle: '鍵マークで裏設定',
   coachLockBody: '押すと「本当」の欄が出ます。ここで決めた確率は盤面には出ません。',
   coachToggleTitle: 'こっそり ON / OFF',
-  coachToggleBody: 'プレイ画面でルーレットの名前を長押しするたびに、裏設定の ON / OFF が切り替わります。目印は名前の横の小さな点の色だけなので、周りには気づかれません。',
+  coachToggleBody: 'プレイ画面の上にあるルーレットの名前を、0.6 秒ほど長押しするたびに裏設定が ON ⇄ OFF に切り替わります。\n・ON：裏比率（本当の当たりやすさ）で抽選\n・OFF：盤面の見た目どおりに抽選\n今どちらかは、名前の横の小さな点の色で分かります。画面に文字は出ないので、周りには気づかれません。',
+  coachPlayToggleTitle: '名前を長押しで、裏設定を ON / OFF',
+  coachPlayToggleBody: 'ルーレットの名前を 0.6 秒ほど長押しするたびに、裏設定が ON ⇄ OFF に切り替わります（振動 ON なら軽く震えます）。\n・ON：裏比率（本当の当たりやすさ）で抽選\n・OFF：盤面の見た目どおりに抽選\n切り替えはこのルーレットに保存され、次に開いたときもそのままです。画面に文字は出ないので、回す直前でもこっそり切り替えられます。\n\n※ 極端な確率（5% 未満・95% 超）でチケットが 0 枚のときは ON にできません（ブルッと震えて、点の色が変わりません）。',
   coachHelp: '使い方をもう一度見る',
   illusLongPress: '名前を長押し',
   illusDotOn: '紺の点 ＝ 裏設定 ON（「本当」の確率で抽選）',
@@ -130,14 +131,29 @@ const ja = {
   premium: '広告を消す',
   ticketsAndAds: 'チケット・広告',
   ticketBadge: 'チケットが必要',
-  premiumTitle: '広告を消す（月額）',
+  premiumTitle: '広告を消す',
   premiumLead: 'バナーと画面切り替え時の広告が出なくなります。',
   premiumBenefit1: 'ホーム・編集・プレイ画面のバナー広告が消える',
   premiumBenefit2: 'プレイ画面を閉じるときの全画面広告が消える',
   premiumNote: 'チケットや盤面テーマのための動画は、見たいときだけ再生されます。',
   subscribe: '月額 {price} で広告を消す',
   subscribeTerms: '1 か月ごとに自動更新されます。更新日の 24 時間前までに解約しない限り、同じ料金で更新されます。解約はストアのサブスクリプション設定から行えます。',
+  buyLifetime: '買い切り {price} で広告を消す',
+  lifetimeTerms: '一度買えば、ずっと広告が出なくなります。自動更新はありません。',
+  switchToLifetimeNote: '買い切りに切り替える場合は、購入後にストアのサブスクリプション設定から月額プランを解約してください（自動では解約されません）。',
   terms: '利用規約',
+  termsUpdated: '制定日：2026 年 12 月 6 日',
+  termsAppleEula: 'App Store で購入した場合は、Apple の標準使用許諾契約（英語）も適用されます。',
+  termsBody:
+    '第 1 条（適用）\nこの規約は、SKart（以下「当方」）が提供するアプリ「偏りルーレット」（以下「本アプリ」）の利用条件を定めます。本アプリを利用した時点で、この規約に同意したものとみなします。\n\n' +
+    '第 2 条（本アプリの内容）\n本アプリは、盤面の見た目とは別に当選確率を設定できるルーレットです。娯楽を目的としたもので、抽選の公平性を保証するものではありません。\n\n' +
+    '第 3 条（禁止事項）\n次の目的で本アプリを使わないでください。\n・金銭や景品が絡む抽選、賭博、またはそれに類する行為\n・他人をだまして財産上の利益を得るなど、法令や公序良俗に反する行為\n・本アプリの改変、解析、再配布\n\n' +
+    '第 4 条（広告削除）\n1. 広告削除には、月額プランと買い切りがあります。どちらも、購入するとバナー広告と画面切り替え時の広告が表示されなくなります。リワード広告（動画を見てチケットをもらうもの）は、利用者が自分で選んだときだけ表示されます。\n2. 料金は購入画面に表示されたとおりです。\n3. 月額プランは、期間が終わる 24 時間前までに解約しない限り、同じ料金で自動更新されます。解約は App Store または Google Play のサブスクリプション設定から行えます。期間の途中で解約しても、その期間の終わりまでは使えます。\n4. 買い切りは一度の支払いで、期限なく使えます。自動更新はありません。月額プランの契約中に買い切りを購入しても月額プランは自動では解約されないため、利用者が自分で解約してください。\n5. 購入は「購入を復元」で、同じストアのアカウントを使う別の端末に引き継げます。\n6. 支払い・返金は各ストアの規定に従います。当方は利用者の支払い情報を受け取りません。\n\n' +
+    '第 5 条（チケット）\nチケットは本アプリの中だけで使えるもので、お金や他のサービスと交換できません。アプリを削除したり端末を変えたりすると、チケットは消えることがあります。\n\n' +
+    '第 6 条（免責）\n当方は、本アプリの利用や抽選の結果によって生じた損害について、当方に故意または重大な過失がある場合を除き、責任を負いません。本アプリの内容は予告なく変更・終了することがあります。\n\n' +
+    '第 7 条（個人情報）\n個人情報と広告・購入に関する情報の扱いは、プライバシーポリシーに定めます。\n\n' +
+    '第 8 条（規約の変更）\n当方は、必要に応じてこの規約を変更できます。変更後の規約は本アプリ内に表示した時点から効力を持ちます。\n\n' +
+    '第 9 条（準拠法・管轄）\nこの規約は日本法に従います。本アプリに関する紛争は、当方の所在地を管轄する地方裁判所を第一審の専属的合意管轄裁判所とします。',
   privacyPolicy: 'プライバシーポリシー',
   manageSubscription: 'サブスクリプションを管理',
   comingSoon: '準備中',
@@ -146,6 +162,7 @@ const ja = {
   restoreNone: '復元できる購入が見つかりませんでした',
   purchaseFailed: '購入できませんでした。時間をおいて試してください。',
   purchased: '広告削除を契約中です。ありがとうございます！',
+  purchasedLifetime: '広告削除（買い切り）を購入済みです。ありがとうございます！',
   tickets: 'チケット',
   ticketCount: '{n} 枚',
   ticketHowTo: '実際の確率が {low}% 未満・{high}% 超の項目があるルーレット（0%・100%、{n} 項目以上を含む）を回すのに使います。動画を 1 本見ると 1 枚。プレイ画面で最初に回したときに 1 枚使い、画面を閉じるまで何回でも回せます。何枚でも貯めておけます。',
@@ -244,10 +261,9 @@ const en: Dict = {
   rewardFailed: 'Could not load the video. Please try again later.',
   privacy: 'Ad privacy settings',
   rateApp: 'Rate this app',
-  otherApps: 'More apps by SKart',
   howTo: 'How it works',
   howToBody:
-    '1. Add items and their shown % to build the wheel (you can switch to ratios).\n2. Tap the lock to set the real odds separately.\n3. When you spin, the winner is picked by the real odds and the pointer lands inside that slice.\n\nLong-press the title on the spin screen to secretly toggle the real odds on or off.',
+    '1. Add items and their shown % to build the wheel (you can switch to ratios).\n2. Tap the lock to set the real odds separately.\n3. When you spin, the winner is picked by the real odds and the pointer lands inside that slice.\n\n[Secret toggle] On the spin screen, press and hold the roulette name at the top for about 0.6 seconds to switch the secret odds ON ⇄ OFF. A navy dot next to the name means ON (drawn by the real odds); gray means OFF (drawn by the shown slices). The setting is saved with that roulette.',
   disclaimer: 'Play responsibly. Do not use for draws involving money or prizes.',
   migrated: 'Imported {n} roulettes from the previous version',
   version: 'Version',
@@ -267,7 +283,9 @@ const en: Dict = {
   coachLockTitle: 'The lock opens the secret odds',
   coachLockBody: 'Tap it to show the Real column. These odds never appear on the wheel.',
   coachToggleTitle: 'Toggle it secretly',
-  coachToggleBody: 'On the spin screen, long-press the roulette name to turn the secret odds on or off. Only the color of the small dot next to the name changes, so nobody notices.',
+  coachToggleBody: 'On the spin screen, press and hold the roulette name at the top for about 0.6 seconds to switch the secret odds ON ⇄ OFF.\n• ON: the winner is drawn by the real ratio\n• OFF: the winner is drawn by the shown slices\nThe color of the small dot next to the name tells you which. No text appears, so nobody notices.',
+  coachPlayToggleTitle: 'Hold the name to toggle the secret odds',
+  coachPlayToggleBody: 'Each time you press and hold the roulette name for about 0.6 seconds, the secret odds switch ON ⇄ OFF (with a light vibration if vibration is on).\n• ON: the winner is drawn by the real ratio\n• OFF: the winner is drawn by the shown slices\nThe setting is saved with this roulette. No text appears, so you can switch it right before spinning.\n\nNote: with extreme odds (below 5% or above 95%) and no tickets left, it can’t be turned ON (you’ll feel a buzz and the dot stays the same).',
   coachHelp: 'Show the tips again',
   illusLongPress: 'Long-press the name',
   illusDotOn: 'Navy dot = secret odds ON (draws by Real)',
@@ -286,14 +304,29 @@ const en: Dict = {
   premium: 'Remove ads',
   ticketsAndAds: 'Tickets & ads',
   ticketBadge: 'Needs a ticket',
-  premiumTitle: 'Remove ads (monthly)',
+  premiumTitle: 'Remove ads',
   premiumLead: 'No banners and no full-screen ads between screens.',
   premiumBenefit1: 'No banner ads on any screen',
   premiumBenefit2: 'No full-screen ad when you leave the spin screen',
   premiumNote: 'Videos for tickets and wheel themes still play only when you choose.',
   subscribe: 'Remove ads for {price}/month',
   subscribeTerms: 'Renews automatically every month at the same price unless cancelled at least 24 hours before the renewal date. Cancel any time in your store subscription settings.',
+  buyLifetime: 'Remove ads forever for {price}',
+  lifetimeTerms: 'Pay once and ads are gone for good. No renewals.',
+  switchToLifetimeNote: 'If you switch to the one-time purchase, cancel your monthly plan in your store subscription settings afterwards. It is not cancelled automatically.',
   terms: 'Terms of Use',
+  termsUpdated: 'Effective: December 6, 2026',
+  termsAppleEula: 'If you purchase through the App Store, Apple’s Standard License Agreement also applies.',
+  termsBody:
+    '1. Scope\nThese terms govern your use of “Bias Roulette” (the “App”) provided by SKart (“we”). By using the App, you agree to these terms.\n\n' +
+    '2. The App\nThe App is a roulette that lets you set the odds separately from how the wheel looks. It is for entertainment only and does not guarantee a fair draw.\n\n' +
+    '3. Prohibited use\nDo not use the App for:\n• Draws involving money or prizes, gambling, or anything similar\n• Deceiving others for financial gain or any other unlawful act\n• Modifying, reverse-engineering, or redistributing the App\n\n' +
+    '4. Remove Ads\n1) Remove Ads is available as a monthly plan or a one-time purchase. With either, banner ads and ads between screens are not shown. Rewarded ads (watching a video for a ticket) appear only when you choose them.\n2) Prices are as shown on the purchase screen.\n3) The monthly plan renews automatically at the same price unless cancelled at least 24 hours before the end of the period. You can cancel in the subscription settings of the App Store or Google Play. After cancelling, you can keep using it until the end of the current period.\n4) The one-time purchase is paid once and does not expire or renew. Buying it does not cancel an active monthly plan; please cancel that yourself.\n5) Use “Restore purchase” to move your purchase to another device that uses the same store account.\n6) Payments and refunds follow the rules of each store. We do not receive your payment details.\n\n' +
+    '5. Tickets\nTickets can only be used in the App and cannot be exchanged for money or other services. They may be lost if you delete the App or change devices.\n\n' +
+    '6. Disclaimer\nExcept in cases of our intent or gross negligence, we are not liable for any damage arising from the use of the App or the results of a draw. We may change or discontinue the App without notice.\n\n' +
+    '7. Privacy\nHow we handle personal, advertising, and purchase information is described in the Privacy Policy.\n\n' +
+    '8. Changes\nWe may change these terms as needed. Changes take effect when shown in the App.\n\n' +
+    '9. Governing law\nThese terms are governed by the laws of Japan. The district court having jurisdiction over our location shall be the exclusive court of first instance.',
   privacyPolicy: 'Privacy Policy',
   manageSubscription: 'Manage subscription',
   comingSoon: 'Coming soon',
@@ -302,6 +335,7 @@ const en: Dict = {
   restoreNone: 'No purchase found to restore',
   purchaseFailed: 'The purchase did not go through. Please try again later.',
   purchased: 'Ads are removed. Thank you!',
+  purchasedLifetime: 'Ads are removed for good. Thank you!',
   tickets: 'Tickets',
   ticketCount: '{n}',
   ticketHowTo: 'Needed to spin a roulette with real odds below {low}% or above {high}% (including 0%, 100% and {n}+ items). Watch one video for one ticket. A ticket is used on your first spin and lasts until you leave that screen. Collect as many as you like.',

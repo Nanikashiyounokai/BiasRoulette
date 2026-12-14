@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
-import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { appIconAvailable, setAppIconVariant, type AppIconVariant } from '../../modules/app-icon/src';
 
@@ -14,16 +14,12 @@ import { Card, SectionTitle } from '../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../i18n';
+import { PRIVACY_URL } from '../premium/config';
 import { useStore } from '../store';
 import { colors, wheelThemes } from '../theme';
 import { useNow } from '../useNow';
 
 const PREVIEW_ITEMS = [1, 2, 3, 4, 5, 6].map((n) => ({ id: String(n), name: '', weight: 1, bias: 1 }));
-
-const OTHER_APPS =
-  Platform.OS === 'ios'
-    ? 'https://apps.apple.com/jp/developer/masaki-hirayama/id1693736943'
-    : 'https://play.google.com/store/apps/developer?id=SKart';
 
 export default function Settings() {
   const { settings, updateSettings, unlockTheme } = useStore();
@@ -107,7 +103,8 @@ export default function Settings() {
       <SectionTitle> </SectionTitle>
       <Card style={{ gap: 4 }}>
         <LinkRow label={t('rateApp')} onPress={() => StoreReview.requestReview().catch(() => {})} />
-        <LinkRow label={t('otherApps')} onPress={() => Linking.openURL(OTHER_APPS)} />
+        <LinkRow label={t('terms')} onPress={() => router.push('/terms')} />
+        <LinkRow label={t('privacyPolicy')} onPress={() => Linking.openURL(PRIVACY_URL)} />
         {ads.privacyOptionsRequired && <LinkRow label={t('privacy')} onPress={ads.showPrivacyOptions} />}
       </Card>
       <Text style={styles.version}>

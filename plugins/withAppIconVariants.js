@@ -13,13 +13,16 @@ const {
  *
  * Android: MainActivity からランチャーの入口を外し、activity-alias を 2 つ置く。
  *   MainActivityDefault（有効・いつもの名前とアイコン）／MainActivityPlain（無効・目立たない版）
- *   名前は locales/*.json の android.app_name_plain（無い言語は既定の「ルーレット」）
+ *   名前は locales/*.json の android.app_name_plain
+ * 既定（values/strings.xml）のアプリ名は英語にする。アプリ内は日本語以外すべて英語なのに、
+ * フランス語などの端末でアプリ名だけ「偏りルーレット」になっていた（2026-12-01）。日本語は values-ja 側で出る
  * iOS は対象外（名前は変えられず、アイコンを変えると OS の通知が出て人前でばれる）。アプリ内の表示だけ切り替える
  *
  * 画像は assets/icon-plain/generate.py で作る。
  */
 const SRC = 'assets/icon-plain';
-const DEFAULT_PLAIN_NAME = 'ルーレット';
+const DEFAULT_NAME = 'Bias Roulette';
+const DEFAULT_PLAIN_NAME = 'Roulette';
 
 // 108dp の前景（アダプティブ）と 48dp の旧形式
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
@@ -65,7 +68,10 @@ function withAndroidAliases(config) {
 function withPlainName(config) {
   return withStringsXml(config, (c) => {
     c.modResults = AndroidConfig.Strings.setStringItem(
-      [{ $: { name: 'app_name_plain' }, _: DEFAULT_PLAIN_NAME }],
+      [
+        { $: { name: 'app_name' }, _: DEFAULT_NAME },
+        { $: { name: 'app_name_plain' }, _: DEFAULT_PLAIN_NAME },
+      ],
       c.modResults,
     );
     return c;
