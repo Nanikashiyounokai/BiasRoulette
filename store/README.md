@@ -9,6 +9,7 @@
 | `スクショ構成.md` | スクショ 6 枚の構成と撮影の決まり |
 | `screenshots/ios-6.9/` | iPhone 6.9"（1320×2868）6 枚 **← 必須** |
 | `screenshots/ios-6.3/` | iPhone 6.3"（1206×2622）6 枚（任意） |
+| `screenshots/ios-5.5/` | iPhone 5.5"（1242×2208・16:9）6 枚。ホームボタンのある iPhone（4.7" の SE なども含む）用 |
 | `screenshots/ios-ipad-13/` | iPad 13"（2064×2752）6 枚 **← iPad 対応のため必須** |
 | `screenshots/play-phone/` | Google Play のスマートフォン用（1080×1920）6 枚 |
 
@@ -26,6 +27,7 @@
 5. `xcrun simctl status_bar <UDID> override --time "9:41" ...` でステータスバーを揃える
 6. 画面を撮って `tools/compose.py` で見出しを載せる
    `python3 compose.py <生スクショ> <出力> 1320 2868`（iPad は `2064 2752 contain`）
+   - 5.5" は 6.9" から作る: `python3 -I tools/to_16x9.py screenshots/ios-6.9 screenshots/ios-5.5`
    - 2.0.1 から、初回のプレイ画面に使い方の案内、1 回目の抽選後に評価ダイアログが出る。閉じてから撮る
 
 ## 撮影に使った端末
@@ -51,10 +53,12 @@
 1. 新しいバージョンの「App プレビューとスクリーンショット」を開く
 2. **iPhone 6.9"** に `screenshots/ios-6.9/` の 6 枚を 01→06 の順で入れる
 3. **iPad 13"** に `screenshots/ios-ipad-13/` の 6 枚を入れる
-4. **古いサイズの枠に残っている 1.x の画像を全部消す。**
-   - iPhone 5.5"（BR_1〜3_iphone8plus）と iPad 12.9"（BR_1〜2_ipadPro2）に 1.x の画面が入ったまま
-   - 消すと、6.9" / 13" から自動で縮小したものが表示される。残すと iPhone 8 Plus などでは 1.x の画面が出続ける
-5. 6.3" は任意。入れるなら `screenshots/ios-6.3/`
+4. **iPhone 5.5"（ホームボタン搭載の大型）の 1.x の画像 3 枚を消し、`screenshots/ios-5.5/` の 6 枚を 01→06 の順で入れる**
+   - 5.5" の枠の画像は、4.7" の iPhone SE などにも使われる。2026-12-16 に iPhone SE3 で App Store を見たら 1.x の画面が出た
+5. **古いサイズの枠に残っている、ほかの 1.x の画像を全部消す。**
+   - iPhone 6.5"（Face ID 搭載の大型）の 3 枚と、iPad 12.9"（BR_1〜2_ipadPro2）
+   - 消すと、6.9" / 13" から自動で縮小したものが表示される。残すとその機種では 1.x の画面が出続ける
+6. 6.3" は任意。入れるなら `screenshots/ios-6.3/`
 
 ※ 掲載文（サブタイトル・キーワード・説明文）も同じバージョンで差し替える。`AppStore掲載文.md` 参照。
 
