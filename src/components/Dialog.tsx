@@ -18,16 +18,22 @@ type Request = {
   onDismiss?: () => void;
 };
 
-let show: ((r: Request) => void) | null = null;
+/**
+ * 表示を受け持つ DialogHost の一覧（あとから置いたものが手前）。
+ * iOS ではモーダルの画面（チケット・広告）を開いていると、ルートの DialogHost の Modal は
+ * その後ろに出ようとして表示されない。モーダルの画面にも DialogHost を置き、いちばん新しいものに出す（2026-12-21）。
+ */
+const hosts: ((r: Request) => void)[] = [];
 
 /**
  * OS 標準のアラートの代わり。Alert.alert と同じ引数で呼べる。
  * 標準のダイアログは灰色で、アプリの雰囲気（クリーム地・オレンジ・ルーレット）から浮いていた（2026-10-19 指摘）。
- * 表示は _layout.tsx に置いた DialogHost が受け持つ。
+ * 表示は _layout.tsx に置いた DialogHost が受け持つ（モーダルの画面では、その画面に置いたもの）。
  */
 export const Dialog = {
   alert(title: string, message?: string, buttons?: DialogButton[], options?: { onDismiss?: () => void }) {
     const req = { title, message, buttons: buttons?.length ? buttons : [{ text: 'OK' }], onDismiss: options?.onDismiss };
+    const show = hosts[hosts.length - 1];
     if (show) show(req);
     else console.warn('DialogHost is not mounted', title);
   },
@@ -45,9 +51,10 @@ export function DialogHost() {
   const palette = useWheelPalette();
 
   useEffect(() => {
-    show = setReq;
+    hosts.push(setReq);
     return () => {
-      show = null;
+      const i = hosts.lastIndexOf(setReq);
+      if (i >= 0) hosts.splice(i, 1);
     };
   }, []);
 
