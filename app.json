@@ -22,7 +22,7 @@
     },
     "android": {
       "package": "com.skart.biasroulette",
-      "versionCode": 21,
+      "versionCode": 22,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
