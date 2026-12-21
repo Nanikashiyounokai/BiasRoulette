@@ -23,8 +23,13 @@ export default function Premium() {
   const vars = { low: PREMIUM_LOW_PCT, high: PREMIUM_HIGH_PCT, n: FREE_MAX_EVEN_ITEMS + 1 };
 
   const buy = async (plan: Plan) => {
+    const wasSubscribed = premium.subscribed;
     const result = await premium.purchase(plan);
-    if (result === 'purchased') Dialog.alert(t('purchased'));
+    if (result === 'purchased') {
+      // 月額は自動では止まらないので、買い切りに切り替えた直後に解約を促す（二重払いを防ぐ）
+      if (plan === 'lifetime' && wasSubscribed) Dialog.alert(t('cancelMonthlyAfterLifetime'));
+      else Dialog.alert(t(plan === 'lifetime' ? 'purchasedLifetime' : 'purchased'));
+    }
     else if (result === 'failed' || result === 'unavailable') Dialog.alert(t('purchaseFailed'));
   };
 
@@ -66,7 +71,21 @@ export default function Premium() {
           ))}
           <Text style={styles.note}>{t('premiumNote')}</Text>
           {premium.lifetimeOwned ? (
-            <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchasedLifetime')}</Text>
+            <>
+              <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchasedLifetime')}</Text>
+              {/* 買い切りがあるのに月額も続いている人には、解約の入口を残す */}
+              {premium.subscribed && (
+                <>
+                  <Text style={styles.note}>{t('monthlyStillActive')}</Text>
+                  {premium.managementUrl && (
+                    <Button
+                      title={t('manageSubscription')}
+                      onPress={() => Linking.openURL(premium.managementUrl!)}
+                    />
+                  )}
+                </>
+              )}
+            </>
           ) : (
             <>
               {premium.subscribed ? (

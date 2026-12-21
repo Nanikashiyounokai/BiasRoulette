@@ -97,6 +97,8 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     async (plan: Plan): Promise<PurchaseResult> => {
       const pkg = pkgs[plan];
       if (!configured || !pkg) return 'unavailable';
+      // 買い切りを持っている人に月額を買わせない
+      if (plan === 'monthly' && lifetimeOwned) return 'unavailable';
       try {
         const { customerInfo } = await Purchases.purchasePackage(pkg);
         setInfo(customerInfo);
@@ -107,7 +109,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
         return 'failed';
       }
     },
-    [configured, pkgs],
+    [configured, pkgs, lifetimeOwned],
   );
 
   const restore = useCallback(async () => {
