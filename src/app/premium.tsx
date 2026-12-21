@@ -33,7 +33,7 @@ export default function Premium() {
   };
 
   const earn = async () => {
-    if (await gate.earnTicket()) Dialog.alert(t('ticketEarned', { n: premium.tickets + 1 }));
+    await gate.earnTicket();
   };
 
   return (
