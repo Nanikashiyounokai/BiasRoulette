@@ -23,11 +23,11 @@ export default function Premium() {
   const vars = { low: PREMIUM_LOW_PCT, high: PREMIUM_HIGH_PCT, n: FREE_MAX_EVEN_ITEMS + 1 };
 
   const buy = async (plan: Plan) => {
-    const wasSubscribed = premium.subscribed;
+    const wasRenewing = premium.monthlyRenewing;
     const result = await premium.purchase(plan);
     if (result === 'purchased') {
       // 月額は自動では止まらないので、買い切りに切り替えた直後に解約を促す（二重払いを防ぐ）
-      if (plan === 'lifetime' && wasSubscribed) Dialog.alert(t('cancelMonthlyAfterLifetime'));
+      if (plan === 'lifetime' && wasRenewing) Dialog.alert(t('cancelMonthlyAfterLifetime'));
       else Dialog.alert(t(plan === 'lifetime' ? 'purchasedLifetime' : 'purchased'));
     }
     else if (result === 'failed' || result === 'unavailable') Dialog.alert(t('purchaseFailed'));
@@ -73,8 +73,8 @@ export default function Premium() {
           {premium.lifetimeOwned ? (
             <>
               <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchasedLifetime')}</Text>
-              {/* 買い切りがあるのに月額も続いている人には、解約の入口を残す */}
-              {premium.subscribed && (
+              {/* 買い切りがあるのに月額の自動更新が続いている人には、解約の入口を残す（解約済みの人には出さない） */}
+              {premium.monthlyRenewing && (
                 <>
                   <Text style={styles.note}>{t('monthlyStillActive')}</Text>
                   {premium.managementUrl && (
@@ -117,7 +117,7 @@ export default function Premium() {
                 disabled={!premium.ready.lifetime}
                 testID="buy-lifetime"
               />
-              <Text style={styles.note}>{premium.subscribed ? t('switchToLifetimeNote') : t('lifetimeTerms')}</Text>
+              <Text style={styles.note}>{premium.monthlyRenewing ? t('switchToLifetimeNote') : t('lifetimeTerms')}</Text>
               <Button title={t('restore')} variant="ghost" onPress={restore} disabled={!premium.storeReady} />
             </>
           )}

@@ -22,6 +22,8 @@ type Premium = {
   lifetimeOwned: boolean;
   /** 月額を契約中（買い切りと両方のこともある） */
   subscribed: boolean;
+  /** 月額の自動更新がオン（解約済みで期限待ちの人は false） */
+  monthlyRenewing: boolean;
   tickets: number;
   /** ストア表示用の価格（例: ¥300 / ¥500） */
   price: Record<Plan, string>;
@@ -93,6 +95,10 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   const lifetimeOwned = !!info?.allPurchasedProductIdentifiers.some((id) => id.startsWith(LIFETIME_PRODUCT_ID));
   const subscribed = !!info?.activeSubscriptions.some((id) => id.startsWith(MONTHLY_PRODUCT_ID));
 
+  const monthlyRenewing = Object.values(info?.subscriptionsByProductIdentifier ?? {}).some(
+    (sub) => sub.productIdentifier.startsWith(MONTHLY_PRODUCT_ID) && sub.isActive && sub.willRenew,
+  );
+
   const purchase = useCallback(
     async (plan: Plan): Promise<PurchaseResult> => {
       const pkg = pkgs[plan];
@@ -133,6 +139,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       adFree,
       lifetimeOwned,
       subscribed,
+      monthlyRenewing,
       tickets: settings.tickets,
       price: {
         monthly: pkgs.monthly?.product.priceString ?? FALLBACK_PRICE,
@@ -151,6 +158,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       adFree,
       lifetimeOwned,
       subscribed,
+      monthlyRenewing,
       settings.tickets,
       pkgs,
       configured,
