@@ -9,6 +9,7 @@ import { FREE_MAX_EVEN_ITEMS, PREMIUM_HIGH_PCT, PREMIUM_LOW_PCT } from '../domai
 import { t } from '../i18n';
 import { PRIVACY_URL } from '../premium/config';
 import { usePremium, type Plan } from '../premium/PremiumProvider';
+import { nextChargeText, useCancelDialog } from '../premium/useCancelReminder';
 import { useTicketGate } from '../premium/useTicketGate';
 import { colors } from '../theme';
 
@@ -19,15 +20,16 @@ import { colors } from '../theme';
 export default function Premium() {
   const premium = usePremium();
   const gate = useTicketGate();
+  const showCancelDialog = useCancelDialog();
   const insets = useSafeAreaInsets();
   const vars = { low: PREMIUM_LOW_PCT, high: PREMIUM_HIGH_PCT, n: FREE_MAX_EVEN_ITEMS + 1 };
 
   const buy = async (plan: Plan) => {
-    const wasRenewing = premium.monthlyRenewing;
+    const renewal = premium.renewal;
     const result = await premium.purchase(plan);
     if (result === 'purchased') {
       // 月額は自動では止まらないので、買い切りに切り替えた直後に解約を促す（二重払いを防ぐ）
-      if (plan === 'lifetime' && wasRenewing) Dialog.alert(t('cancelMonthlyAfterLifetime'));
+      if (plan === 'lifetime' && renewal) showCancelDialog(t('lifetimeThanks'), renewal);
       else Dialog.alert(t(plan === 'lifetime' ? 'purchasedLifetime' : 'purchased'));
     }
     else if (result === 'failed' || result === 'unavailable') Dialog.alert(t('purchaseFailed'));
@@ -74,15 +76,10 @@ export default function Premium() {
             <>
               <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchasedLifetime')}</Text>
               {/* 買い切りがあるのに月額の自動更新が続いている人には、解約の入口を残す（解約済みの人には出さない） */}
-              {premium.monthlyRenewing && (
+              {premium.renewal && (
                 <>
-                  <Text style={styles.note}>{t('monthlyStillActive')}</Text>
-                  {premium.managementUrl && (
-                    <Button
-                      title={t('manageSubscription')}
-                      onPress={() => Linking.openURL(premium.managementUrl!)}
-                    />
-                  )}
+                  <Text style={styles.note}>{`${t('monthlyStillActive')}${nextChargeText(premium.renewal)}`}</Text>
+                  <Button title={t('openCancelPage')} onPress={() => Linking.openURL(premium.managementUrl)} />
                 </>
               )}
             </>
@@ -91,13 +88,11 @@ export default function Premium() {
               {premium.subscribed ? (
                 <>
                   <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchased')}</Text>
-                  {premium.managementUrl && (
-                    <Button
-                      title={t('manageSubscription')}
-                      variant="ghost"
-                      onPress={() => Linking.openURL(premium.managementUrl!)}
-                    />
-                  )}
+                  <Button
+                    title={t('manageSubscription')}
+                    variant="ghost"
+                    onPress={() => Linking.openURL(premium.managementUrl)}
+                  />
                 </>
               ) : (
                 <>
@@ -117,7 +112,7 @@ export default function Premium() {
                 disabled={!premium.ready.lifetime}
                 testID="buy-lifetime"
               />
-              <Text style={styles.note}>{premium.monthlyRenewing ? t('switchToLifetimeNote') : t('lifetimeTerms')}</Text>
+              <Text style={styles.note}>{premium.renewal ? t('switchToLifetimeNote') : t('lifetimeTerms')}</Text>
               <Button title={t('restore')} variant="ghost" onPress={restore} disabled={!premium.storeReady} />
             </>
           )}

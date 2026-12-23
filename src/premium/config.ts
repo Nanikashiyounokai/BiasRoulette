@@ -29,6 +29,11 @@ export const revenueCatApiKey: string = Platform.OS === 'ios' ? API_KEYS.ios : A
 export const ENTITLEMENT_ID = 'ad_free';
 export const MONTHLY_PRODUCT_ID = 'biasroulette_adfree_monthly';
 export const LIFETIME_PRODUCT_ID = 'biasroulette_premium_lifetime';
+/** 月額の解約画面。RevenueCat から管理ページが取れないときに使う */
+export const MANAGE_SUBSCRIPTION_URL =
+  Platform.OS === 'ios'
+    ? 'https://apps.apple.com/account/subscriptions'
+    : `https://play.google.com/store/account/subscriptions?sku=${MONTHLY_PRODUCT_ID}&package=com.skart.biasroulette`;
 /** ストアから価格が取れないとき（オフライン・未設定）の表示 */
 export const FALLBACK_PRICE = '¥300';
 export const FALLBACK_LIFETIME_PRICE = '¥500';
