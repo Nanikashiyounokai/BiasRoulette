@@ -26,9 +26,20 @@ type Ads = {
   /** 自然な区切り（プレイ画面を離れる）で呼ぶ。条件を満たしたときだけ表示する */
   maybeShowInterstitial: () => Promise<void>;
   rewardedAvailable: boolean;
-  /** 最後まで見たら true */
-  showRewarded: () => Promise<boolean>;
+  /**
+   * リワード広告を出す。
+   * - `earned`: 最後まで見た
+   * - `skipped`: 途中で閉じた（報酬なし）
+   * - `unavailable`: 広告を用意できなかった（読み込み失敗・在庫なし・同意なし・アカウント停止など）。
+   *   呼び出し側は報酬をそのまま渡す（2026-12-21。AdMob 停止中にチケットが一切手に入らなくなったレビューへの対応）
+   */
+  showRewarded: () => Promise<RewardResult>;
 };
+
+export type RewardResult = 'earned' | 'skipped' | 'unavailable';
+
+/** 読み込み中のリワード広告を待つ上限 */
+const REWARD_WAIT_MS = 3000;
 
 const Ctx = createContext<Ads | null>(null);
 
@@ -40,6 +51,12 @@ export function AdsProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [privacyOptionsRequired, setPrivacyOptionsRequired] = useState(false);
   const [rewardedAvailable, setRewardedAvailable] = useState(false);
+  const rewardedAvailableRef = useRef(false);
+  const setRewarded = useCallback((v: boolean) => {
+    rewardedAvailableRef.current = v;
+    setRewardedAvailable(v);
+  }, []);
+  const readyRef = useRef(false);
   // 買い切りを買った人にはバナーもインタースティシャルも出さない（リワードは本人が選んだときだけなので残す）
   const adFree = usePremium().adFree;
   const adFreeRef = useRef(adFree);
@@ -73,7 +90,10 @@ export function AdsProvider({ children }: { children: ReactNode }) {
         if (Platform.OS === 'ios') await requestTrackingPermissionsAsync();
         await mobileAds().setRequestConfiguration({ maxAdContentRating: MaxAdContentRating.PG });
         await mobileAds().initialize();
-        if (!cancelled) setReady(true);
+        if (!cancelled) {
+          readyRef.current = true;
+          setReady(true);
+        }
       } catch (e) {
         // 同意フォームが取れない（オフラインなど）ときは広告なしで動かす
         console.warn('ads init failed', e);
@@ -100,11 +120,11 @@ export function AdsProvider({ children }: { children: ReactNode }) {
   const loadRewarded = useCallback(() => {
     if (!adUnits.rewarded) return;
     const ad = RewardedAd.createForAdRequest(adUnits.rewarded);
-    ad.addAdEventListener(RewardedAdEventType.LOADED, () => setRewardedAvailable(true));
-    ad.addAdEventListener(AdEventType.ERROR, () => setRewardedAvailable(false));
+    ad.addAdEventListener(RewardedAdEventType.LOADED, () => setRewarded(true));
+    ad.addAdEventListener(AdEventType.ERROR, () => setRewarded(false));
     ad.load();
     rewarded.current = ad;
-  }, []);
+  }, [setRewarded]);
 
   useEffect(() => {
     if (!ready) return;
@@ -130,29 +150,37 @@ export function AdsProvider({ children }: { children: ReactNode }) {
     await interstitial.current.show().catch(() => loadInterstitial());
   }, [loadInterstitial]);
 
-  const showRewarded = useCallback(
-    () =>
-      new Promise<boolean>((resolve) => {
-        const ad = rewarded.current;
-        if (!ad || !rewardedAvailable) return resolve(false);
-        let earned = false;
-        const offEarned = ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => (earned = true));
-        setRewardedAvailable(false);
-        const offClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-          offEarned();
-          offClosed();
-          loadRewarded();
-          resolve(earned);
-        });
-        ad.show().catch(() => {
-          offEarned();
-          offClosed();
-          loadRewarded();
-          resolve(false);
-        });
-      }),
-    [rewardedAvailable, loadRewarded],
-  );
+  const showRewarded = useCallback(async (): Promise<RewardResult> => {
+    // 広告の初期化ができていない（同意なし・オフライン・初期化失敗）なら出しようがない
+    if (!readyRef.current || !adUnits.rewarded) return 'unavailable';
+    if (!rewardedAvailableRef.current) {
+      // 読み込みに失敗したまま止まっていることがあるので、取り直して少しだけ待つ
+      loadRewarded();
+      const until = Date.now() + REWARD_WAIT_MS;
+      while (!rewardedAvailableRef.current && Date.now() < until) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
+    }
+    const ad = rewarded.current;
+    if (!ad || !rewardedAvailableRef.current) return 'unavailable';
+    return new Promise<RewardResult>((resolve) => {
+      let earned = false;
+      const offEarned = ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => (earned = true));
+      setRewarded(false);
+      const offClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
+        offEarned();
+        offClosed();
+        loadRewarded();
+        resolve(earned ? 'earned' : 'skipped');
+      });
+      ad.show().catch(() => {
+        offEarned();
+        offClosed();
+        loadRewarded();
+        resolve('unavailable');
+      });
+    });
+  }, [loadRewarded, setRewarded]);
 
   const showPrivacyOptions = useCallback(() => {
     AdsConsent.showPrivacyOptionsForm().catch((e) => console.warn(e));

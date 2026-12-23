@@ -9,6 +9,7 @@ import { DialogHost } from '../components/Dialog';
 import { useBranding } from '../branding';
 import { t } from '../i18n';
 import { PremiumProvider } from '../premium/PremiumProvider';
+import { useCancelReminder } from '../premium/useCancelReminder';
 import { StoreProvider, useStore } from '../store';
 import { colors } from '../theme';
 
@@ -32,6 +33,7 @@ export default function RootLayout() {
 function AppStack() {
   const { ready, settings, updateSettings } = useStore();
   const { appName } = useBranding();
+  useCancelReminder();
 
   // ホーム画面の表示の正本は OS 側。再インストールや OS の都合でずれたら、OS に合わせる
   useEffect(() => {

@@ -456,7 +456,7 @@ export default function Edit() {
                 title={t('earnTicket')}
                 variant="secondary"
                 onPress={async () => {
-                  if (await gate.earnTicket()) Dialog.alert(t('ticketEarned', { n: premium.tickets + 1 }));
+                  await gate.earnTicket();
                 }}
                 style={{ flexGrow: 1 }}
               />

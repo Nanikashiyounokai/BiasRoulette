@@ -1,13 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
 import { needsPremium, type Roulette } from '../domain/roulette';
 import { useStore } from '../store';
+import { findRenewal, type Renewal } from './cancelReminder';
 import {
   ENTITLEMENT_ID,
   FALLBACK_LIFETIME_PRICE,
   FALLBACK_PRICE,
   LIFETIME_PRODUCT_ID,
+  MANAGE_SUBSCRIPTION_URL,
   MONTHLY_PRODUCT_ID,
   revenueCatApiKey,
 } from './config';
@@ -22,6 +25,10 @@ type Premium = {
   lifetimeOwned: boolean;
   /** 月額を契約中（買い切りと両方のこともある） */
   subscribed: boolean;
+  /** 自動更新がオンの月額（解約済みで期限待ちの人は null） */
+  renewal: Renewal | null;
+  /** ストアの最新の状態を取り直す。取れなければ null */
+  refreshRenewal: () => Promise<Renewal | null>;
   tickets: number;
   /** ストア表示用の価格（例: ¥300 / ¥500） */
   price: Record<Plan, string>;
@@ -29,8 +36,8 @@ type Premium = {
   ready: Record<Plan, boolean>;
   /** どちらかのプランを買える（復元ボタン用） */
   storeReady: boolean;
-  /** 契約の管理（解約）ページ。ストアから取れたときだけ */
-  managementUrl: string | null;
+  /** 契約の管理（解約）ページ */
+  managementUrl: string;
   purchase: (plan: Plan) => Promise<PurchaseResult>;
   restore: () => Promise<boolean>;
   addTicket: () => boolean;
@@ -93,10 +100,37 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   const lifetimeOwned = !!info?.allPurchasedProductIdentifiers.some((id) => id.startsWith(LIFETIME_PRODUCT_ID));
   const subscribed = !!info?.activeSubscriptions.some((id) => id.startsWith(MONTHLY_PRODUCT_ID));
 
+  const renewal = useMemo(() => findRenewal(info, MONTHLY_PRODUCT_ID), [info]);
+
+  const refreshRenewal = useCallback(async () => {
+    if (!configured) return null;
+    try {
+      await Purchases.invalidateCustomerInfoCache();
+      const latest = await Purchases.getCustomerInfo();
+      setInfo(latest);
+      return findRenewal(latest, MONTHLY_PRODUCT_ID);
+    } catch (e) {
+      console.warn('refresh customer info failed', e);
+      return null;
+    }
+  }, [configured]);
+
+  // ストアの解約画面から戻ってきたら、解約の案内をすぐ消せるように取り直す
+  const doublePaying = lifetimeOwned && !!renewal;
+  useEffect(() => {
+    if (!doublePaying) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshRenewal();
+    });
+    return () => sub.remove();
+  }, [doublePaying, refreshRenewal]);
+
   const purchase = useCallback(
     async (plan: Plan): Promise<PurchaseResult> => {
       const pkg = pkgs[plan];
       if (!configured || !pkg) return 'unavailable';
+      // 買い切りを持っている人に月額を買わせない
+      if (plan === 'monthly' && lifetimeOwned) return 'unavailable';
       try {
         const { customerInfo } = await Purchases.purchasePackage(pkg);
         setInfo(customerInfo);
@@ -107,7 +141,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
         return 'failed';
       }
     },
-    [configured, pkgs],
+    [configured, pkgs, lifetimeOwned],
   );
 
   const restore = useCallback(async () => {
@@ -131,6 +165,8 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       adFree,
       lifetimeOwned,
       subscribed,
+      renewal,
+      refreshRenewal,
       tickets: settings.tickets,
       price: {
         monthly: pkgs.monthly?.product.priceString ?? FALLBACK_PRICE,
@@ -138,7 +174,7 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       },
       ready: { monthly: configured && !!pkgs.monthly, lifetime: configured && !!pkgs.lifetime },
       storeReady: configured && (!!pkgs.monthly || !!pkgs.lifetime),
-      managementUrl: info?.managementURL ?? null,
+      managementUrl: info?.managementURL ?? MANAGE_SUBSCRIPTION_URL,
       purchase,
       restore,
       addTicket,
@@ -149,6 +185,8 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       adFree,
       lifetimeOwned,
       subscribed,
+      renewal,
+      refreshRenewal,
       settings.tickets,
       pkgs,
       configured,

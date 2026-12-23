@@ -24,6 +24,8 @@ export type Settings = {
   legacyImportDone: boolean;
   spinCount: number;
   reviewRequestedAt?: number;
+  /** 買い切り購入後も続いている月額の解約を、最後に案内した時刻 */
+  cancelRemindedAt?: number;
   /** 編集画面の入力方法。既定は％（比率だと分からない人が多い） */
   ratioDisplay: 'percent' | 'ratio';
   /**

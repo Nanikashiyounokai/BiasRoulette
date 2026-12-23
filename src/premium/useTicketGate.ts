@@ -17,15 +17,23 @@ export function useTicketGate() {
   const ads = useAds();
   const premium = usePremium();
 
-  /** リワード広告を見てチケットを 1 枚もらう */
-  const earnTicket = useCallback(async () => {
-    const earned = await ads.showRewarded();
-    if (!earned) {
-      Dialog.alert(t('rewardFailed'));
-      return false;
-    }
-    return premium.addTicket();
-  }, [ads, premium]);
+  /**
+   * リワード広告を見てチケットを 1 枚もらう。
+   * 広告を用意できなかったときは、見せずにそのまま 1 枚渡す（途中で閉じたときは渡さない）。
+   * `announce` が true なら、もらえたことをダイアログで知らせる（ボタンから呼ぶとき）。
+   */
+  const earnTicket = useCallback(
+    async (announce = true) => {
+      const result = await ads.showRewarded();
+      if (result === 'skipped') return false;
+      if (!premium.addTicket()) return false;
+      const n = premium.tickets + 1;
+      if (result === 'unavailable') Dialog.alert(t('ticketFreeNoAd', { n }));
+      else if (announce) Dialog.alert(t('ticketEarned', { n }));
+      return true;
+    },
+    [ads, premium],
+  );
 
   /** チケットの案内を出す。広告を見てチケットを得たら onReady を呼ぶ */
   const prompt = useCallback(
@@ -38,7 +46,7 @@ export function useTicketGate() {
           {
             text: t('earnTicket'),
             onPress: async () => {
-              if (await earnTicket()) onReady?.();
+              if (await earnTicket(false)) onReady?.();
               else onCancel?.();
             },
           },

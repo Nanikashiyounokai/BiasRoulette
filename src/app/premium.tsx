@@ -3,12 +3,13 @@ import { router } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Dialog } from '../components/Dialog';
+import { Dialog, DialogHost } from '../components/Dialog';
 import { Button, Card, SectionTitle } from '../components/ui';
 import { FREE_MAX_EVEN_ITEMS, PREMIUM_HIGH_PCT, PREMIUM_LOW_PCT } from '../domain/roulette';
 import { t } from '../i18n';
 import { PRIVACY_URL } from '../premium/config';
 import { usePremium, type Plan } from '../premium/PremiumProvider';
+import { nextChargeText, useCancelDialog } from '../premium/useCancelReminder';
 import { useTicketGate } from '../premium/useTicketGate';
 import { colors } from '../theme';
 
@@ -19,12 +20,18 @@ import { colors } from '../theme';
 export default function Premium() {
   const premium = usePremium();
   const gate = useTicketGate();
+  const showCancelDialog = useCancelDialog();
   const insets = useSafeAreaInsets();
   const vars = { low: PREMIUM_LOW_PCT, high: PREMIUM_HIGH_PCT, n: FREE_MAX_EVEN_ITEMS + 1 };
 
   const buy = async (plan: Plan) => {
+    const renewal = premium.renewal;
     const result = await premium.purchase(plan);
-    if (result === 'purchased') Dialog.alert(t('purchased'));
+    if (result === 'purchased') {
+      // 月額は自動では止まらないので、買い切りに切り替えた直後に解約を促す（二重払いを防ぐ）
+      if (plan === 'lifetime' && renewal) showCancelDialog(t('lifetimeThanks'), renewal);
+      else Dialog.alert(t(plan === 'lifetime' ? 'purchasedLifetime' : 'purchased'));
+    }
     else if (result === 'failed' || result === 'unavailable') Dialog.alert(t('purchaseFailed'));
   };
 
@@ -33,86 +40,97 @@ export default function Premium() {
   };
 
   const earn = async () => {
-    if (await gate.earnTicket()) Dialog.alert(t('ticketEarned', { n: premium.tickets + 1 }));
+    await gate.earnTicket();
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 + insets.bottom, gap: 14 }}>
-      <SectionTitle>{t('tickets')}</SectionTitle>
-      <Card style={{ gap: 12 }}>
-        <View style={styles.row}>
-          <Ionicons name="ticket" size={24} color={colors.primary} />
-          <Text style={styles.count}>{t('ticketCount', { n: premium.tickets })}</Text>
-        </View>
-        <Text style={styles.note}>{t('ticketHowTo', vars)}</Text>
-        <Button
-          title={t('earnTicket')}
-          variant="secondary"
-          icon={<Ionicons name="play-circle" size={20} color={colors.primaryText} />}
-          onPress={earn}
-          testID="earn-ticket"
-        />
-      </Card>
-
-      <SectionTitle>{t('premiumTitle')}</SectionTitle>
-      <Card style={{ gap: 12 }}>
-        <Text style={styles.body}>{t('premiumLead')}</Text>
-        {[t('premiumBenefit1'), t('premiumBenefit2')].map((b) => (
-          <View key={b} style={styles.row}>
-            <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
-            <Text style={styles.body}>{b}</Text>
+    <>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 + insets.bottom, gap: 14 }}>
+        <SectionTitle>{t('tickets')}</SectionTitle>
+        <Card style={{ gap: 12 }}>
+          <View style={styles.row}>
+            <Ionicons name="ticket" size={24} color={colors.primary} />
+            <Text style={styles.count}>{t('ticketCount', { n: premium.tickets })}</Text>
           </View>
-        ))}
-        <Text style={styles.note}>{t('premiumNote')}</Text>
-        {premium.lifetimeOwned ? (
-          <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchasedLifetime')}</Text>
-        ) : (
-          <>
-            {premium.subscribed ? (
-              <>
-                <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchased')}</Text>
-                {premium.managementUrl && (
+          <Text style={styles.note}>{t('ticketHowTo', vars)}</Text>
+          <Button
+            title={t('earnTicket')}
+            variant="secondary"
+            icon={<Ionicons name="play-circle" size={20} color={colors.primaryText} />}
+            onPress={earn}
+            testID="earn-ticket"
+          />
+        </Card>
+
+        <SectionTitle>{t('premiumTitle')}</SectionTitle>
+        <Card style={{ gap: 12 }}>
+          <Text style={styles.body}>{t('premiumLead')}</Text>
+          {[t('premiumBenefit1'), t('premiumBenefit2')].map((b) => (
+            <View key={b} style={styles.row}>
+              <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+              <Text style={styles.body}>{b}</Text>
+            </View>
+          ))}
+          <Text style={styles.note}>{t('premiumNote')}</Text>
+          {premium.lifetimeOwned ? (
+            <>
+              <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchasedLifetime')}</Text>
+              {/* 買い切りがあるのに月額の自動更新が続いている人には、解約の入口を残す（解約済みの人には出さない） */}
+              {premium.renewal && (
+                <>
+                  <Text style={styles.note}>{`${t('monthlyStillActive')}${nextChargeText(premium.renewal)}`}</Text>
+                  <Button title={t('openCancelPage')} onPress={() => Linking.openURL(premium.managementUrl)} />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {premium.subscribed ? (
+                <>
+                  <Text style={[styles.body, { fontWeight: 'bold' }]}>{t('purchased')}</Text>
                   <Button
                     title={t('manageSubscription')}
                     variant="ghost"
-                    onPress={() => Linking.openURL(premium.managementUrl!)}
+                    onPress={() => Linking.openURL(premium.managementUrl)}
                   />
-                )}
-              </>
-            ) : (
-              <>
-                <Button
-                  title={withSoon(t('subscribe', { price: premium.price.monthly }), premium.ready.monthly)}
-                  onPress={() => buy('monthly')}
-                  disabled={!premium.ready.monthly}
-                  testID="subscribe"
-                />
-                <Text style={styles.note}>{t('subscribeTerms')}</Text>
-              </>
-            )}
-            <Button
-              title={withSoon(t('buyLifetime', { price: premium.price.lifetime }), premium.ready.lifetime)}
-              variant={premium.subscribed ? 'primary' : 'secondary'}
-              onPress={() => buy('lifetime')}
-              disabled={!premium.ready.lifetime}
-              testID="buy-lifetime"
-            />
-            <Text style={styles.note}>{premium.subscribed ? t('switchToLifetimeNote') : t('lifetimeTerms')}</Text>
-            <Button title={t('restore')} variant="ghost" onPress={restore} disabled={!premium.storeReady} />
-          </>
-        )}
-        <View style={styles.links}>
-          <Pressable onPress={() => router.push('/terms')} hitSlop={8}>
-            <Text style={styles.link}>{t('terms')}</Text>
-          </Pressable>
-          {!!PRIVACY_URL && (
-            <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}>
-              <Text style={styles.link}>{t('privacyPolicy')}</Text>
-            </Pressable>
+                </>
+              ) : (
+                <>
+                  <Button
+                    title={withSoon(t('subscribe', { price: premium.price.monthly }), premium.ready.monthly)}
+                    onPress={() => buy('monthly')}
+                    disabled={!premium.ready.monthly}
+                    testID="subscribe"
+                  />
+                  <Text style={styles.note}>{t('subscribeTerms')}</Text>
+                </>
+              )}
+              <Button
+                title={withSoon(t('buyLifetime', { price: premium.price.lifetime }), premium.ready.lifetime)}
+                variant={premium.subscribed ? 'primary' : 'secondary'}
+                onPress={() => buy('lifetime')}
+                disabled={!premium.ready.lifetime}
+                testID="buy-lifetime"
+              />
+              <Text style={styles.note}>{premium.renewal ? t('switchToLifetimeNote') : t('lifetimeTerms')}</Text>
+              <Button title={t('restore')} variant="ghost" onPress={restore} disabled={!premium.storeReady} />
+            </>
           )}
-        </View>
-      </Card>
-    </ScrollView>
+          <View style={styles.links}>
+            <Pressable onPress={() => router.push('/terms')} hitSlop={8}>
+              <Text style={styles.link}>{t('terms')}</Text>
+            </Pressable>
+            {!!PRIVACY_URL && (
+              <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}>
+                <Text style={styles.link}>{t('privacyPolicy')}</Text>
+              </Pressable>
+            )}
+          </View>
+        </Card>
+      </ScrollView>
+      {/* iOS ではこの画面がモーダルなので、ルートの DialogHost では手前に出ない */}
+      <DialogHost />
+    </>
   );
 }
 

@@ -33,12 +33,11 @@ export default function Settings() {
       updateSettings({ themeId: id });
       return;
     }
-    const earned = await ads.showRewarded();
-    if (!earned) {
-      if (!ads.rewardedAvailable) Dialog.alert(t('rewardFailed'));
-      return;
-    }
+    const result = await ads.showRewarded();
+    if (result === 'skipped') return;
     unlockTheme(id, REWARD_UNLOCK_MS);
+    // 広告を用意できなかったときは、見せずにそのまま 24 時間使えるようにする
+    if (result === 'unavailable') Dialog.alert(t('themeFreeNoAd'));
   };
 
   return (
